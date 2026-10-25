@@ -1,0 +1,37 @@
+/* Touch-first refinements layered over the desktop design. */
+@media (max-width: 640px) {
+  body { overflow-x: hidden; }
+  header, main, footer { padding-left: 16px; padding-right: 16px; }
+  header { height: auto; min-height: 66px; padding-top: 12px; padding-bottom: 12px; gap: 12px; align-items: center; }
+  .brand { flex: 0 0 auto; font-size: 20px; }
+  nav { min-width: 0; justify-content: flex-end; gap: 12px; font-size: 12px; white-space: nowrap; }
+  main { padding-top: 32px; padding-bottom: 46px; }
+  footer { padding-top: 18px; padding-bottom: calc(18px + env(safe-area-inset-bottom)); font-size: 11px; }
+  .hero { gap: 28px; }
+  .hero-copy { padding-top: 0; }
+  h1 { font-size: clamp(38px, 12vw, 52px); margin-bottom: 16px; }
+  .lede { font-size: 15px; margin-bottom: 18px; }
+  .trust { gap: 7px; font-size: 12px; }
+  .editor, .panel { padding: 18px; border-radius: 14px; }
+  .editor-head { margin-bottom: 19px; }
+  .editor-head h2 { font-size: 19px; }
+  input, select, textarea { font-size: 16px; } /* prevents iOS auto-zoom */
+  textarea { min-height: 170px; }
+  .settings { margin-top: 18px; padding-top: 18px; }
+  .check { padding: 12px 0; }
+  .check input { width: 20px; height: 20px; flex: 0 0 20px; }
+  .password-grid { grid-template-columns: 1fr; gap: 0; }
+  .editor-actions { display: grid; grid-template-columns: 1fr; gap: 7px; }
+  .editor-actions .primary, .editor-actions .clear { width: 100%; min-height: 46px; margin: 0; }
+  .row { align-items: stretch; }
+  .row > button, .actions > button, .actions > .button { width: 100%; min-height: 44px; }
+  .note pre { padding: 21px 0; font-size: 14px; line-height: 1.65; }
+  .link-preview { max-height: 300px; font-size: 14px; padding: 12px; }
+  .danger { margin: 9px 0 0; width: 100%; min-height: 44px; }
+}
+
+@media (max-width: 380px) {
+  nav { gap: 8px; font-size: 11px; }
+  .brand { font-size: 18px; }
+  .status-dot { display: none; }
+}
