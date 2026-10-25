@@ -1,0 +1,13 @@
+{
+  "name": "NoteSecure",
+  "short_name": "NoteSecure",
+  "description": "Write, share, and securely sync notes, rooms, and SSAVR content.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ef6d78",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
