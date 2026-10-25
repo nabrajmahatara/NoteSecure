@@ -1,5 +1,5 @@
 import express from 'express';
-import { read, update } from '../controllers/savrController.js';
+import { download, read, update, upload } from '../controllers/savrController.js';
 const router=express.Router();
-router.get('/',read);router.put('/',update);
+router.get('/',read);router.put('/',update);router.post('/files',express.raw({type:'application/octet-stream',limit:'10mb'}),upload);router.get('/files/:fileId',download);
 export default router;
