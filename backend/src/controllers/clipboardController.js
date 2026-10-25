@@ -10,7 +10,7 @@ const roomCode = () => token(6).toUpperCase();
 const sevenDays = () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 const active = room => room && room.expiresAt > new Date();
 const joinSchema = z.object({name:z.string().trim().min(2).max(32),password:z.string().min(4).max(128)});
-const textSchema = z.object({content:z.string().max(50000),revision:z.number().int().positive()});
+const textSchema = z.object({content:z.string().max(50000),revision:z.preprocess(value=>value==null?undefined:value,z.coerce.number().int().positive().default(1))});
 
 async function requireRoom(code) {
   const room = await ClipboardRoom.findOne({code}).select('+passwordHash');
