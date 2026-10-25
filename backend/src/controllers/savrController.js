@@ -3,7 +3,7 @@ import SavrNetwork from '../models/SavrNetwork.js';
 import SavrFile from '../models/SavrFile.js';
 import { networkHash } from '../utils/network.js';
 const contentSchema=z.object({content:z.string().max(50000)});
-const expiry=()=>new Date(Date.now()+7*24*60*60*1000);
+const expiry=()=>new Date(Date.now()+2*24*60*60*1000);
 const key=req=>networkHash(req.headers,req.ip || req.socket?.remoteAddress);
 const fileView=file=>({id:String(file._id),name:file.name,mimeType:file.mimeType,size:file.size,createdAt:file.createdAt});
 async function view(item,hashed){const files=await SavrFile.find({networkHash:hashed,expiresAt:{$gt:new Date()}}).select('name mimeType size createdAt').sort({createdAt:-1}).lean();return {content:item.content,revision:item.revision,updatedAt:item.updatedAt,expiresAt:item.expiresAt,files:files.map(fileView)};}
