@@ -1,3 +1,3 @@
 import mongoose from 'mongoose';
-const schema = new mongoose.Schema({code:{type:String,unique:true,required:true,index:true},content:{type:String,default:''},tokenHash:{type:String,required:true,select:false},expiresAt:{type:Date,required:true,index:{expireAfterSeconds:0}},revision:{type:Number,default:1}},{timestamps:true});
+const schema = new mongoose.Schema({code:{type:String,unique:true,required:true,index:true},content:{type:String,default:''},passwordHash:{type:String,required:true,select:false},expiresAt:{type:Date,required:true,index:{expireAfterSeconds:0}},revision:{type:Number,default:1}},{timestamps:true});
 export default mongoose.model('ClipboardRoom', schema);

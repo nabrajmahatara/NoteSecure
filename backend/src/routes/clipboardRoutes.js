@@ -1,1 +1,11 @@
-import {Router} from 'express';import {createRoom,read,join,update,clear} from '../controllers/clipboardController.js';const r=Router();r.post('/rooms',createRoom);r.post('/rooms/:roomCode/join',join);r.get('/rooms/:roomCode',read);r.put('/rooms/:roomCode',update);r.delete('/rooms/:roomCode',clear);export default r;
+import express from 'express';
+import { clear, createRoom, download, join, read, update, upload } from '../controllers/clipboardController.js';
+const router=express.Router();
+router.post('/rooms',createRoom);
+router.post('/rooms/:roomCode/join',join);
+router.get('/rooms/:roomCode',read);
+router.put('/rooms/:roomCode',update);
+router.delete('/rooms/:roomCode',clear);
+router.post('/rooms/:roomCode/files',express.raw({type:'application/octet-stream',limit:'10mb'}),upload);
+router.get('/rooms/:roomCode/files/:fileId',download);
+export default router;
