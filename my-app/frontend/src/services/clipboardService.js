@@ -1,0 +1,1 @@
+import {request} from './api.js';export const createRoom=()=>request('/clipboard/rooms',{method:'POST'});export const room=(code,token)=>request(`/clipboard/rooms/${code}`,{headers:{'x-room-token':token}});export const updateRoom=(code,token,data)=>request(`/clipboard/rooms/${code}`,{method:'PUT',headers:{'x-room-token':token},body:JSON.stringify(data)});

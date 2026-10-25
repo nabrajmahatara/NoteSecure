@@ -1,0 +1,2 @@
+export const notFound = (req,res) => res.status(404).json({error:'Not found'});
+export const errorHandler = (err,req,res,next) => { console.error(`[${req.id}]`, err.message); if (err.name === 'ZodError') return res.status(400).json({error:'Invalid request', details:err.issues.map(x=>x.message)}); if (err.code===11000) return res.status(409).json({error:'That identifier is already in use'}); res.status(err.status || 500).json({error:err.expose ? err.message : 'An unexpected error occurred'}); };

@@ -1,0 +1,1 @@
+import {Router} from 'express';import {createRoom,read,join,update,clear} from '../controllers/clipboardController.js';const r=Router();r.post('/rooms',createRoom);r.post('/rooms/:roomCode/join',join);r.get('/rooms/:roomCode',read);r.put('/rooms/:roomCode',update);r.delete('/rooms/:roomCode',clear);export default r;
