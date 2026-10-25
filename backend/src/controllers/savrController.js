@@ -5,8 +5,8 @@ import { networkHash } from '../utils/network.js';
 const contentSchema=z.object({content:z.string().max(50000)});
 const expiry=()=>new Date(Date.now()+2*24*60*60*1000);
 const key=req=>networkHash(req.headers,req.ip || req.socket?.remoteAddress);
-const fileView=file=>({id:String(file._id),name:file.name,mimeType:file.mimeType,size:file.size,createdAt:file.createdAt});
-async function view(item,hashed){const files=await SavrFile.find({networkHash:hashed,expiresAt:{$gt:new Date()}}).select('name mimeType size createdAt').sort({createdAt:-1}).lean();return {content:item.content,revision:item.revision,updatedAt:item.updatedAt,expiresAt:item.expiresAt,files:files.map(fileView)};}
+const fileView=file=>({id:String(file._id),name:file.name,mimeType:file.mimeType,size:file.size,createdAt:file.createdAt,expiresAt:file.expiresAt});
+async function view(item,hashed){const files=await SavrFile.find({networkHash:hashed,expiresAt:{$gt:new Date()}}).select('name mimeType size createdAt expiresAt').sort({createdAt:-1}).lean();return {content:item.content,revision:item.revision,updatedAt:item.updatedAt,expiresAt:item.expiresAt,files:files.map(fileView)};}
 async function findOrCreate(req) { const hashed=key(req); let item=await SavrNetwork.findOne({networkHash:hashed}); if(!item){try{item=await SavrNetwork.create({networkHash:hashed,expiresAt:expiry()});}catch(error){if(error?.code===11000)item=await SavrNetwork.findOne({networkHash:hashed});else throw error;}} if(item.expiresAt<=new Date()){item.content='';item.revision=1;item.expiresAt=expiry();await item.save();} return {item,hashed}; }
 export async function read(req,res,next){try{const {item,hashed}=await findOrCreate(req);res.set('Cache-Control','no-store').json({savr:await view(item,hashed)});}catch(error){next(error)}}
 export async function update(req,res,next){try{const data=contentSchema.parse(req.body);const {item,hashed}=await findOrCreate(req);item.content=data.content;item.revision+=1;item.expiresAt=expiry();await item.save();const savr=await view(item,hashed);req.io?.to(`savr:${hashed}`).emit('savr:updated',{savr});res.json({savr});}catch(error){next(error)}}
