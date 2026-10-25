@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 function LogoMark() {
@@ -5,5 +7,8 @@ function LogoMark() {
 }
 
 export function Layout({ children }) {
-  return <><header><Link className="brand" to="/"><LogoMark/><span className="brand-name"><span>Note</span>Secure</span></Link><nav><Link to="/clip">Clipboard</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></nav></header><main>{children}</main><footer>NoteSecure · Share thoughtfully. Links are only as private as the people you send them to.</footer></>;
+  const [theme,setTheme]=useState(()=>localStorage.getItem('notesecure:theme')||'light');
+  useEffect(()=>{document.documentElement.dataset.theme=theme;localStorage.setItem('notesecure:theme',theme);},[theme]);
+  const dark=theme==='dark';
+  return <><header><Link className="brand" to="/"><LogoMark/><span className="brand-name"><span>Note</span>Secure</span></Link><nav><Link to="/clip">Rooms</Link><Link to="/savr">SSAVR Mode</Link><Link to="/privacy">Privacy</Link><button className="theme-toggle" type="button" onClick={()=>setTheme(dark?'light':'dark')} aria-label={`Switch to ${dark?'light':'dark'} mode`} title={`Switch to ${dark?'light':'dark'} mode`}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button></nav></header><main>{children}</main><footer>NoteSecure · Share thoughtfully. Links are only as private as the people you send them to.</footer></>;
 }
