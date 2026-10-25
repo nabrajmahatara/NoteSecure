@@ -35,3 +35,13 @@
   .brand { font-size: 18px; }
   .status-dot { display: none; }
 }
+
+.note-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; border-top:1px solid #303d39; padding-top:18px; }
+.like-button { position:relative; overflow:visible; color:#b9c6c1; transition:transform .18s ease,color .18s ease,background .18s ease; }
+.like-button:hover:not(:disabled) { color:#ff8798; border-color:#934957; }
+.like-button.liked { color:#ff7c91; background:#3a1f27; border-color:#8c4252; cursor:default; }
+.like-button strong { min-width:22px; padding:1px 6px; border-radius:999px; color:inherit; background:#ffffff12; }
+.like-button.like-burst { animation:like-pop .52s cubic-bezier(.15,.85,.25,1); }
+@keyframes like-pop { 0%{transform:scale(1)} 35%{transform:scale(1.2) rotate(-8deg)} 62%{transform:scale(.96) rotate(4deg)} 100%{transform:scale(1)} }
+@media (prefers-reduced-motion: reduce) { .like-button.like-burst { animation:none; } }
+@media (max-width:640px) { .note-footer { align-items:stretch; flex-direction:column-reverse; } .note-footer .like-button { width:100%; min-height:44px; } }
