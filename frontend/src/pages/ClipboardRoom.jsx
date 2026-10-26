@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2, Copy, Download, File, FileImage, FileVideo, Link2, RefreshCw, Trash2, Upload, Users, X } from 'lucide-react';
 import { createRoom, deleteRoomFile, downloadFile, joinRoom, room, startRoomUpload, updateRoom } from '../services/clipboardService.js';
+import { installLinkDiscovery } from '../components/linkDiscovery.js';
 
 const initial={roomName:'',name:'',password:''}; const MAX_FILE=25*1024*1024;
 const supported='.pdf,.txt,.rtf,.csv,.jpg,.jpeg,.png,.gif,.webp,.svg,.mp4,.mov,.webm,.avi,.mkv,.mp3,.wav,.m4a,.doc,.docx,.docm,.dot,.dotx,.dotm,.xls,.xlsx,.xlsm,.xlsb,.xlt,.xltx,.xltm,.xlam,.ppt,.pptx,.pptm,.pps,.ppsx,.ppsm,.pot,.potx,.potm,.one,.onepkg,.pub,.accdb,.accde,.msg,.eml,.pst,.ost,.mpp,.mpt,.vsd,.vsdx,.vsdm,.vst,.vstm,.vss,.vssm,.vtx,.odt,.ods,.odp';
@@ -14,6 +15,7 @@ export default function ClipboardRoom(){
   const token=roomCode?sessionStorage.getItem(`room:${roomCode}`):null;const uploading=jobs.some(job=>job.status==='queued'||job.status==='uploading');
   const load=()=>room(roomCode,token).then(result=>{setData(current=>dirty.current?current:result.room);setError('');}).catch(requestError=>setError(requestError.message));
   useEffect(()=>{if(!roomCode||!token)return;load();const interval=window.setInterval(load,15000);return()=>{window.clearInterval(interval);window.clearTimeout(timer.current);uploads.current.forEach(item=>item.cancel());};},[roomCode,token]);
+  useEffect(()=>installLinkDiscovery('Shared room text'),[!!data]);
   async function persist(content,revision,saveVersion){setSaving(true);try{const result=await updateRoom(roomCode,token,{content,revision:revision||1});setData(current=>saveVersion===version.current?result.room:{...result.room,content:current.content});if(saveVersion===version.current)dirty.current=false;setError('');}catch(requestError){setError(requestError.message);}finally{if(saveVersion===version.current)setSaving(false);}}
   function change(content){const saveVersion=++version.current;dirty.current=true;setData(current=>({...current,content}));window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>persist(content,data.revision,saveVersion),650);}
   function saveNow(){if(saving)return;window.clearTimeout(timer.current);const saveVersion=++version.current;persist(data.content,data.revision,saveVersion);}
