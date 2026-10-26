@@ -20,6 +20,6 @@ export async function createReport(req,res,next){try{
     const participant=room&&tokenHash?await ClipboardParticipant.exists({room:room._id,tokenHash,expiresAt:{$gt:new Date()}}):null;
     if(!room||room.expiresAt<=new Date()||!participant){const error=Error('Room authorization required');error.status=403;error.expose=true;throw error;}
   }
-  await AbuseReport.create({...data,expiresAt:ninetyDays()});
+  await AbuseReport.create({...data,expiresAt:ninetyDays()});const count=await AbuseReport.countDocuments({resourceType:data.resourceType,resourceKey:data.resourceKey});const model=data.resourceType==='note'?Note:ClipboardRoom;const field=data.resourceType==='note'?'slug':'code';await model.updateOne({[field]:data.resourceKey},{$inc:{reportCount:1}});if(count>=10)await model.updateOne({[field]:data.resourceKey,frozenAt:null},{$set:{frozenAt:new Date()}});
   res.status(201).json({message:'Report received. Thank you for helping keep NoteSecure safe.'});
 }catch(error){next(error);}}

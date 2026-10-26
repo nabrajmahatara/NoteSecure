@@ -11,10 +11,10 @@ import { roomTokenHash } from '../middleware/auth.js';
 
 const roomCode = name => name.trim().toLowerCase();
 const sevenDays = () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-const active = room => room && room.expiresAt > new Date();
+const active = room => room && !room.frozenAt && !room.deletedAt && room.expiresAt > new Date();
 const roomNameSchema=z.string().trim().toLowerCase().regex(/^[a-z0-9-]{3,60}$/,'Room names use 3–60 lowercase letters, numbers, or hyphens.');
 const joinSchema = z.object({name:z.string().trim().min(2).max(32),password:z.string().min(4).max(128)});
-const createSchema=joinSchema.extend({roomName:roomNameSchema,password:z.string().min(8).max(128)});
+const createSchema=joinSchema.extend({roomName:roomNameSchema,password:z.string().min(4).max(128)});
 const textSchema = z.object({content:z.string().max(50000),revision:z.preprocess(value=>value==null?undefined:value,z.coerce.number().int().positive().default(1))});
 const MAX_FILE_BYTES=25*1024*1024;
 const bucket=()=>new mongoose.mongo.GridFSBucket(mongoose.connection.db,{bucketName:'clipboardUploads'});
@@ -27,7 +27,7 @@ const recordActivity=(room,participant,type,fileName)=>ClipboardActivity.create(
 async function sendArchive(res,files,name){res.set({'Content-Type':'application/zip','Content-Disposition':`attachment; filename="${name}"`,'Cache-Control':'no-store'});const archive=new ZipArchive({zlib:{level:6}});archive.on('error',error=>res.destroy(error));archive.pipe(res);for(const file of files){if(file.gridFsId)archive.append(bucket().openDownloadStream(file.gridFsId),{name:zipName(file.name)});else if(file.data)archive.append(file.data,{name:zipName(file.name)});}await archive.finalize();}
 
 async function requireRoom(code) {
-  const room = await ClipboardRoom.findOne({code}).select('+passwordHash +ownerTokenHash');
+  const room = await ClipboardRoom.findOne({code:roomNameSchema.parse(code)}).select('+passwordHash +ownerTokenHash');
   if (!active(room)) { const error=Error('Unable to access this room'); error.status=404; error.expose=true; throw error; }
   return room;
 }
