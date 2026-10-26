@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Eye, EyeOff, Link2, Trash2, Copy, ExternalLink } from 'lucide-react';
 import { createNote } from '../services/noteService.js';
+import { warmApi } from '../services/api.js';
 
 const initialForm = { title:'', content:'', linkMode:'plain', expiry:'keep', deleteAfterRead:false, custom:false, customSlug:'', protect:false, password:'', confirm:'' };
 
@@ -10,6 +11,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
   const [created, setCreated] = useState(null);
+  useEffect(()=>{void warmApi();},[]);
   const set = (key, value) => setForm(current => ({ ...current, [key]: value }));
   async function submit(event) {
     event.preventDefault(); setErr('');

@@ -1,0 +1,11 @@
+import { useState } from 'react';
+import { Flag, X } from 'lucide-react';
+import { submitReport } from '../services/reportService.js';
+
+const reasons=[['spam','Spam or scam'],['harassment','Harassment or harmful content'],['illegal','Illegal content'],['rights','Copyright or privacy rights'],['security','Security concern'],['other','Other']];
+
+export default function ReportDialog({resourceType,resourceKey,headers={}}){
+  const [open,setOpen]=useState(false),[reason,setReason]=useState('spam'),[details,setDetails]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  async function send(event){event.preventDefault();setBusy(true);setMessage('');try{const result=await submitReport({resourceType,resourceKey,reason,details},headers);setMessage(result.message);setDetails('');}catch(error){setMessage(error.message);}finally{setBusy(false);}}
+  return <><button className="report-trigger" onClick={()=>{setOpen(true);setMessage('');}}><Flag size={15}/> Report</button>{open&&<div className="report-backdrop" role="presentation" onMouseDown={()=>!busy&&setOpen(false)}><section className="report-dialog" role="dialog" aria-modal="true" aria-labelledby="report-title" onMouseDown={event=>event.stopPropagation()}><button className="report-close" onClick={()=>setOpen(false)} disabled={busy} aria-label="Close report form"><X size={19}/></button><p className="eyebrow">SAFETY</p><h2 id="report-title">Report this {resourceType}</h2><p>Reports are reviewed manually. Do not include passwords, tokens, or sensitive personal information.</p>{message?<><p className={message.startsWith('Report received')?'report-success':'error'}>{message}</p><button onClick={()=>setOpen(false)}>Close</button></>:<form onSubmit={send}><label>Reason<select value={reason} onChange={event=>setReason(event.target.value)}>{reasons.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>Details <span className="muted">optional</span><textarea value={details} onChange={event=>setDetails(event.target.value)} maxLength="1000" placeholder="Briefly describe the concern"/></label><div><button type="button" onClick={()=>setOpen(false)} disabled={busy}>Cancel</button><button className="primary" disabled={busy}>{busy?'Sending…':'Send report'}</button></div></form>}</section></div>}</>;
+}
