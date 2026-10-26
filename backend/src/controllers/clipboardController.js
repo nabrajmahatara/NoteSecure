@@ -1,5 +1,6 @@
 import argon2 from 'argon2';
 import mongoose from 'mongoose';
+import { ZipArchive } from 'archiver';
 import { z } from 'zod';
 import ClipboardRoom from '../models/ClipboardRoom.js';
 import ClipboardParticipant from '../models/ClipboardParticipant.js';
@@ -19,6 +20,8 @@ const bucket=()=>new mongoose.mongo.GridFSBucket(mongoose.connection.db,{bucketN
 const fileView=file=>({id:String(file._id),name:file.name,mimeType:file.mimeType,size:file.size,uploaderName:file.uploaderName,createdAt:file.createdAt,expiresAt:file.expiresAt});
 const storeInGridFs=(data,name,mimeType,metadata)=>new Promise((resolve,reject)=>{const stream=bucket().openUploadStream(name,{contentType:mimeType,metadata});stream.once('error',reject);stream.once('finish',()=>resolve(stream.id));stream.end(data);});
 const readGridFs=async id=>{const chunks=[];for await(const chunk of bucket().openDownloadStream(id))chunks.push(chunk);return Buffer.concat(chunks);};
+const zipName=name=>name.replace(/[\\/\0]/g,'_');
+async function sendArchive(res,files,name){res.set({'Content-Type':'application/zip','Content-Disposition':`attachment; filename="${name}"`,'Cache-Control':'no-store'});const archive=new ZipArchive({zlib:{level:6}});archive.on('error',error=>res.destroy(error));archive.pipe(res);for(const file of files){if(file.gridFsId)archive.append(bucket().openDownloadStream(file.gridFsId),{name:zipName(file.name)});else if(file.data)archive.append(file.data,{name:zipName(file.name)});}await archive.finalize();}
 
 async function requireRoom(code) {
   const room = await ClipboardRoom.findOne({code}).select('+passwordHash +ownerTokenHash');
@@ -54,3 +57,4 @@ export async function upload(req,res,next) { try { const {room,participant}=awai
 export async function remove(req,res,next) { try { const {room}=await authorize(req); const file=await ClipboardFile.findOne({_id:req.params.fileId,room:room._id}); if (!file) { const error=Error('File unavailable or already deleted'); error.status=404; error.expose=true; throw error; } if(file.gridFsId)await bucket().delete(file.gridFsId).catch(error=>{if(error.code!==26)throw error;}); await file.deleteOne(); res.status(204).end(); } catch(error) { next(error); } }
 export async function cleanupExpiredClipboardFiles(){const expired=await ClipboardFile.find({expiresAt:{$lte:new Date()}}).select('gridFsId').lean();for(const file of expired){if(file.gridFsId)await bucket().delete(file.gridFsId).catch(()=>{});}if(expired.length)await ClipboardFile.deleteMany({_id:{$in:expired.map(file=>file._id)}});}
 export async function download(req,res,next) { try { const {room}=await authorize(req); const file=await ClipboardFile.findOne({_id:req.params.fileId,room:room._id,expiresAt:{$gt:new Date()}}).select('name mimeType size gridFsId +data'); if (!file) { const error=Error('File unavailable or expired'); error.status=404; error.expose=true; throw error; } const data=file.gridFsId?await readGridFs(file.gridFsId):file.data;if(!data){const error=Error('File data is unavailable');error.status=404;error.expose=true;throw error;} res.set({'Content-Type':file.mimeType,'Content-Length':String(data.length),'Content-Disposition':`attachment; filename="${file.name.replace(/["\\]/g,'_')}"`,'Cache-Control':'no-store'}).send(data); } catch(error) { next(error); } }
+export async function downloadAll(req,res,next) { try { const {room}=await authorize(req); const files=await ClipboardFile.find({room:room._id,expiresAt:{$gt:new Date()}}).select('name gridFsId +data').sort({createdAt:1});if(!files.length){const error=Error('No files are available to download');error.status=404;error.expose=true;throw error;}await sendArchive(res,files,`notesecure-room-${room.code}.zip`); } catch(error) { next(error); } }

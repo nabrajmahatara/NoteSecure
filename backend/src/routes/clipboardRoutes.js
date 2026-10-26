@@ -1,6 +1,6 @@
 import express from 'express';
 import rateLimit from 'express-rate-limit';
-import { createRoom, download, endRoom, join, read, remove, removeParticipant, update, updateSettings, upload } from '../controllers/clipboardController.js';
+import { createRoom, download, downloadAll, endRoom, join, read, remove, removeParticipant, update, updateSettings, upload } from '../controllers/clipboardController.js';
 const router=express.Router();
 const joinLimiter=rateLimit({windowMs:15*60*1000,max:8,skipSuccessfulRequests:true,standardHeaders:true,legacyHeaders:false,message:{error:'Too many attempts. Try again in 15 minutes.'}});
 const uploadLimiter=rateLimit({windowMs:15*60*1000,max:30,standardHeaders:true,legacyHeaders:false,message:{error:'Too many uploads. Try again later.'}});
@@ -12,6 +12,7 @@ router.patch('/rooms/:roomCode/settings',updateSettings);
 router.delete('/rooms/:roomCode/participants/:participantId',removeParticipant);
 router.delete('/rooms/:roomCode',endRoom);
 router.post('/rooms/:roomCode/files',uploadLimiter,express.raw({type:'application/octet-stream',limit:'25mb'}),upload);
+router.get('/rooms/:roomCode/files/archive.zip',downloadAll);
 router.get('/rooms/:roomCode/files/:fileId',download);
 router.delete('/rooms/:roomCode/files/:fileId',remove);
 export default router;
