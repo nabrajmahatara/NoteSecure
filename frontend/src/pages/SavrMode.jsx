@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Copy, Download, File, FileImage, FileVideo, RefreshCw, Trash2, Upload, Wifi, X } from 'lucide-react';
-import { deleteSavrFile, downloadAllSavrFiles, downloadSavrFile, getSavr, startSavrUpload, updateSavr } from '../services/savrService.js';
+import { deleteSavrFile, downloadAllSavrFiles, downloadSavrFile, getSavr, previewSavrFile, startSavrUpload, updateSavr } from '../services/savrService.js';
 import { installLinkDiscovery } from '../components/linkDiscovery.js';
 import { installBulkDownload } from '../components/bulkDownload.js';
+import { installFilePreviews } from '../components/filePreviews.js';
 
 const bytes=size=>size<1024*1024?`${Math.ceil(size/1024)} KB`:`${(size/(1024*1024)).toFixed(1)} MB`;
 const remaining=expiry=>{const ms=new Date(expiry).getTime()-Date.now();if(ms<=0)return 'Expiring soon';const hours=Math.ceil(ms/3600000);return hours>=24?`${Math.floor(hours/24)}d ${hours%24}h left`:`${hours}h left`;};
@@ -16,6 +17,7 @@ export default function SavrMode(){
   useEffect(()=>{load();return()=>{window.clearTimeout(pending.current);uploads.current.forEach(upload=>upload.cancel());};},[]);
   useEffect(()=>installLinkDiscovery('SSAVR shared text'),[!!savr]);
   useEffect(()=>installBulkDownload({rootSelector:'.ssavr-page',download:downloadAllSavrFiles,onError:error=>setError(error.message)}),[!!savr]);
+  useEffect(()=>installFilePreviews({rootSelector:'.ssavr-page',files:savr?.files||[],loadPreview:previewSavrFile,onError:error=>setError(error.message)}),[savr?.files]);
   function change(content){const version=++saveVersion.current;setDraft(content);draftRef.current=content;setSavr(current=>({...current,content}));setSaving(true);window.clearTimeout(pending.current);pending.current=window.setTimeout(()=>updateSavr(content).then(result=>{setSavr(current=>({...result.savr,content:current?.content??draftRef.current}));if(version===saveVersion.current)setSaving(false);setError('');}).catch(requestError=>{if(version===saveVersion.current)setSaving(false);setError(requestError.message);}),450);}
   async function refresh(){setRefreshing(true);await load();setRefreshing(false);}
   async function clearText(){window.clearTimeout(pending.current);++saveVersion.current;setSaving(true);try{const result=await updateSavr('');setSavr(result.savr);setDraft('');draftRef.current='';setError('');}catch(requestError){setError(requestError.message);}finally{setSaving(false);}}

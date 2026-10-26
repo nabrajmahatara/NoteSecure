@@ -5,3 +5,4 @@ export function startSavrUpload(file,onProgress){const xhr=new XMLHttpRequest();
 export const deleteSavrFile=id=>request(`/savr/files/${id}`,{method:'DELETE'});
 export function downloadAllSavrFiles(){const anchor=document.createElement('a');anchor.href=`${API}/savr/files/archive.zip`;anchor.download='notesecure-ssavr-files.zip';anchor.style.display='none';document.body.append(anchor);anchor.click();anchor.remove();}
 export function downloadSavrFile(file){const anchor=document.createElement('a');anchor.href=`${API}/savr/files/${encodeURIComponent(file.id)}`;anchor.download=file.name;anchor.style.display='none';document.body.append(anchor);anchor.click();anchor.remove();}
+export async function previewSavrFile(file){const response=await fetch(`${API}/savr/files/${encodeURIComponent(file.id)}`,{cache:'no-store'});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||'Preview failed');}return response.blob();}
