@@ -1,0 +1,8 @@
+const message=entry=>({text_updated:`${entry.actorName} updated shared text`,file_uploaded:`${entry.actorName} uploaded ${entry.fileName}`,file_deleted:`${entry.actorName} deleted ${entry.fileName}`,uploads_locked:`${entry.actorName} locked uploads`,uploads_unlocked:`${entry.actorName} unlocked uploads`}[entry.type]||'Room updated');
+
+export function installRoomActivity({rootSelector,activity=[]}){
+  const root=document.querySelector(rootSelector);if(!root)return()=>{};
+  const render=()=>{const saved=root.querySelector('.ssavr-saved');if(!saved)return;root.querySelector('.room-activity')?.remove();const section=document.createElement('section');section.className='room-activity';section.setAttribute('aria-label','Room activity');const heading=document.createElement('h2');heading.textContent='Room activity';section.append(heading);if(!activity.length){const empty=document.createElement('p');empty.textContent='No activity yet. Changes to text and files appear here.';section.append(empty);}else{const list=document.createElement('ol');activity.forEach(entry=>{const item=document.createElement('li');const label=document.createElement('span');label.textContent=message(entry);const time=document.createElement('time');time.dateTime=entry.createdAt;time.textContent=new Date(entry.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});item.append(label,time);list.append(item);});section.append(list);}saved.insertAdjacentElement('afterend',section);};
+  const observer=new MutationObserver(()=>{observer.disconnect();render();observer.observe(root,{childList:true,subtree:true});});
+  render();observer.observe(root,{childList:true,subtree:true});return()=>observer.disconnect();
+}
