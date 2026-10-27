@@ -12,10 +12,14 @@ const expires = period => { const date = new Date(); if (period === '1h') date.s
 async function consumeIfNeeded(note) { if (!note.deleteAfterRead) return; const consumed = await Note.findOneAndUpdate({ _id: note._id, consumedAt: null }, { $set: { consumedAt: new Date() } }, { new: false }); if (!consumed) { const error = Error('This note has already been consumed'); error.status = 404; error.expose = true; throw error; } }
 async function countView(note, request) {
   const viewerId = request.get('x-anonymous-session');
-  if (!viewerId || viewerId.length < 20 || viewerId.length > 200) return note;
-  const expiresAt = note.expiresAt || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
-  const result = await NoteView.updateOne({ note: note._id, viewerHash: hash(viewerId) }, { $setOnInsert: { note: note._id, viewerHash: hash(viewerId), expiresAt } }, { upsert: true });
-  return result.upsertedCount ? Note.findByIdAndUpdate(note._id, { $inc: { viewCount: 1 } }, { new: true }) : note;
+  if (viewerId && viewerId.length >= 20 && viewerId.length <= 200) {
+    const viewerHash = hash(viewerId);
+    const expiresAt = note.expiresAt || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+    await NoteView.updateOne({ note: note._id, viewerHash }, { $setOnInsert: { note: note._id, viewerHash, expiresAt } }, { upsert: true });
+  }
+  const viewCount = await NoteView.countDocuments({ note: note._id });
+  if (note.viewCount !== viewCount) await Note.updateOne({ _id: note._id }, { $set: { viewCount } });
+  return { ...note.toObject(), viewCount };
 }
 
 export async function createNote(req, res, next) { try { const data = base.parse(req.body); const result = await create({ ...data, expiresAt: expires(data.expiry) }); res.status(201).json({ note: publicNote(result.note), editToken: result.editToken, url: `${env.publicUrl}/n/${result.note.slug}` }); } catch (error) { next(error); } }
