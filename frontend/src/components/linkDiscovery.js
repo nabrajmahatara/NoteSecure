@@ -16,7 +16,7 @@ export function installLinkDiscovery(textareaLabel) {
     const urls = findUrls(textarea.value);
     button.hidden = urls.length === 0;
     if (!urls.length) { open = false; panel.hidden = true; panel.replaceChildren(); return; }
-    if (!open) return;
+    if (!open) { panel.hidden = true; return; }
     panel.hidden = false;
     panel.replaceChildren();
     const heading = document.createElement('div'); heading.className = 'ssavr-url-heading';
