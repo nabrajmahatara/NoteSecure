@@ -6,3 +6,12 @@ export const adminAnalytics=token=>request('/admin/analytics',{headers:headers(t
 export const moderate=(token,data)=>request('/admin/moderate',{method:'POST',headers:headers(token),body:JSON.stringify(data)});
 export const recoverRoom=(token,data)=>request('/admin/rooms/recovery',{method:'POST',headers:headers(token),body:JSON.stringify(data)});
 export const setSsavrPaused=(token,paused)=>request('/admin/ssavr',{method:'POST',headers:headers(token),body:JSON.stringify({paused})});
+export const setSiteShutdown=(token,data)=>request('/admin/shutdown',{method:'POST',headers:headers(token),body:JSON.stringify(data)});
+export const adminSiteShutdown=token=>request('/admin/shutdown',{headers:headers(token)});
+export const adminRooms=token=>request('/admin/rooms',{headers:headers(token)});
+export const adminRoom= (token,code)=>request(`/admin/rooms/${encodeURIComponent(code)}`,{headers:headers(token)});
+export const deleteAdminRoom=(token,code)=>request(`/admin/rooms/${encodeURIComponent(code)}`,{method:'DELETE',headers:headers(token),body:JSON.stringify({confirm:code})});
+export const deleteAllAdminRooms=token=>request('/admin/rooms',{method:'DELETE',headers:headers(token),body:JSON.stringify({confirm:'DELETE ALL ROOMS'})});
+export const adminSupport=token=>request('/admin/support',{headers:headers(token)});
+export const adminSupportSend=(token,data)=>request('/admin/support',{method:'POST',headers:headers(token),body:JSON.stringify(data)});
+export const deleteAdminSupportThread=(token,threadId)=>request(`/admin/support/${encodeURIComponent(threadId)}`,{method:'DELETE',headers:headers(token)});
