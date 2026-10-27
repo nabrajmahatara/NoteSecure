@@ -167,6 +167,8 @@
 :root:root .note { max-width:820px; }
 :root:root .note pre { color:var(--text); font:500 16px/1.85 Manrope,sans-serif; }
 :root:root .note-footer { border-color:var(--line); gap:16px; }
+:root:root .note-view-count { display:inline-flex; align-items:center; gap:7px; min-height:42px; padding:0 12px; border:1px solid var(--line); border-radius:10px; color:var(--muted); font-size:13px; }
+:root:root .note-view-count b { color:var(--text); }
 :root:root .legal { padding:32px; max-width:800px; border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--text); }
 :root:root .legal p { color:var(--muted); font-size:15px; line-height:1.9; }
 :root:root .legal h2 { margin-top:32px; font-size:20px; }

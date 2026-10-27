@@ -4,6 +4,7 @@ export const adminLogin=data=>request('/admin/login',{method:'POST',body:JSON.st
 export const adminSummary=token=>request('/admin/summary',{headers:headers(token)});
 export const adminAnalytics=token=>request('/admin/analytics',{headers:headers(token)});
 export const moderate=(token,data)=>request('/admin/moderate',{method:'POST',headers:headers(token),body:JSON.stringify(data)});
+export const deleteAdminNote=(token,slug)=>request(`/admin/notes/${encodeURIComponent(slug)}`,{method:'DELETE',headers:headers(token),body:JSON.stringify({confirm:slug})});
 export const recoverRoom=(token,data)=>request('/admin/rooms/recovery',{method:'POST',headers:headers(token),body:JSON.stringify(data)});
 export const setSsavrPaused=(token,paused)=>request('/admin/ssavr',{method:'POST',headers:headers(token),body:JSON.stringify({paused})});
 export const setSiteShutdown=(token,data)=>request('/admin/shutdown',{method:'POST',headers:headers(token),body:JSON.stringify(data)});

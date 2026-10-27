@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   adminAnalytics, adminAnnouncements, adminLogin, adminRoom, adminRooms, adminSiteShutdown,
   adminSummary, adminSupport, adminSupportSend, deleteAdminRoom, deleteAdminSupportThread,
-  deleteAllAdminRooms, moderate, recoverRoom, updateAnnouncements,
+  deleteAllAdminRooms, deleteAdminNote, moderate, recoverRoom, updateAnnouncements,
   setSiteShutdown, setSsavrPaused
 } from '../services/adminService.js';
 import { connectSupportUpdates } from '../services/supportRealtime.js';
@@ -63,12 +63,23 @@ function Chat({ token }) {
   return <><Heading eyebrow="VISITOR QUESTIONS" title="Messages">Reply to questions from people using NoteSecure.</Heading><section className="admin-chat"><aside>{threads.length ? threads.map(thread => <button className={selected?.id === thread.id ? 'selected' : ''} onClick={() => { setSelected(thread); setConfirmDelete(false); }} key={thread.id}><b>{thread.name}</b><span>{thread.messages.at(-1)?.message}</span></button>) : <p>No visitor questions yet.</p>}</aside><div>{selected ? <><header><div><b>{selected.name}</b><span>Anonymous visitor chat</span></div>{confirmDelete ? <span className="chat-delete-controls"><button className="danger" onClick={removeThread}>Confirm delete</button><button onClick={() => setConfirmDelete(false)}>Cancel</button></span> : <button className="danger quiet-danger" onClick={() => setConfirmDelete(true)}>Delete chat</button>}</header><div className="admin-chat-messages">{selected.messages.map(item => <div className={item.fromAdmin ? 'admin-message' : 'visitor-message'} key={item.id}><span>{item.fromAdmin ? 'You' : 'Visitor'}</span><p>{item.message}</p></div>)}</div><form onSubmit={submit}><textarea value={draft} onChange={event => setDraft(event.target.value)} placeholder="Write a reply…" /><button className="primary">Send reply</button></form></> : <p className="ops-empty">Select a conversation.</p>}</div></section>{error && <p className="error">{error}</p>}</>;
 }
 
-function Links({ items, search }) {
+function LinksLegacy({ items, search }) {
   const rows = useMemo(() => items.filter(item => `${item.url} ${item.title || ''}`.toLowerCase().includes(search.toLowerCase())), [items, search]);
   return <><Heading eyebrow="METADATA" title="Links">URLs, views, and moderation status — never note content.</Heading><section className="ops-card ops-table"><div className="ops-table-head"><span>Link</span><span>Views</span><span>Reports</span><span>Status</span></div>{rows.map(item => <div className="ops-table-row" key={item.slug}><b>{item.url}</b><span>{item.views}</span><span>{item.reports}</span><em>{item.frozen ? 'Frozen' : 'Active'}</em></div>)}{!rows.length && <p className="ops-empty">No matching links.</p>}</section></>;
 }
 
 const blankBanner = () => ({ emoji: '✨', title: '', message: '', kind: 'celebration', placement: 'corner', endsAt: '', imageUrl: '', backgroundColor: '#172235', textColor: '#f8fafc', accentColor: '#f59e0b', linkLabel: '', href: '', enabled: true });
+function Links({ items, search }) {
+  const token = sessionStorage.getItem('admin:token') || '';
+  const rows = useMemo(() => items.filter(item => `${item.url} ${item.title || ''}`.toLowerCase().includes(search.toLowerCase())), [items, search]);
+  const [error, setError] = useState('');
+  const remove = async item => {
+    if (!window.confirm(`Permanently delete ${item.url}? This cannot be undone.`)) return;
+    try { await deleteAdminNote(token, item.slug); window.location.reload(); } catch (cause) { setError(cause.message); }
+  };
+  return <><Heading eyebrow="METADATA" title="Links">URLs, views, and moderation status — never note content.</Heading><section className="ops-card ops-table"><div className="ops-table-head"><span>Link</span><span>Views</span><span>Reports</span><span>Status</span><span>Action</span></div>{rows.map(item => <div className="ops-table-row" key={item.slug}><b>{item.url}</b><span>{item.views}</span><span>{item.reports}</span><em>{item.frozen ? 'Frozen' : 'Active'}</em><button className="danger quiet-danger" onClick={() => remove(item)}>Delete</button></div>)}{!rows.length && <p className="ops-empty">No matching links.</p>}</section>{error && <p className="error">{error}</p>}</>;
+}
+
 function Announcements({ token }) {
   const [slides, setSlides] = useState([]);
   const [form, setForm] = useState(blankBanner);
