@@ -8,6 +8,8 @@ export const recoverRoom=(token,data)=>request('/admin/rooms/recovery',{method:'
 export const setSsavrPaused=(token,paused)=>request('/admin/ssavr',{method:'POST',headers:headers(token),body:JSON.stringify({paused})});
 export const setSiteShutdown=(token,data)=>request('/admin/shutdown',{method:'POST',headers:headers(token),body:JSON.stringify(data)});
 export const adminSiteShutdown=token=>request('/admin/shutdown',{headers:headers(token)});
+export const adminAnnouncements=token=>request('/admin/announcements',{headers:headers(token)});
+export const updateAnnouncements=(token,slides)=>request('/admin/announcements',{method:'PUT',headers:headers(token),body:JSON.stringify({slides})});
 export const adminRooms=token=>request('/admin/rooms',{headers:headers(token)});
 export const adminRoom= (token,code)=>request(`/admin/rooms/${encodeURIComponent(code)}`,{headers:headers(token)});
 export const deleteAdminRoom=(token,code)=>request(`/admin/rooms/${encodeURIComponent(code)}`,{method:'DELETE',headers:headers(token),body:JSON.stringify({confirm:code})});
