@@ -20,7 +20,16 @@ export default function Home() {
     if (form.protect && (form.password.length < 4 || form.password !== form.confirm)) return setErr('Passwords must match and be at least 4 characters.');
     setBusy(true);
     try {
-      setCreated(await createNote({ ...form, customSlug: form.custom ? form.customSlug : '', password: form.protect ? form.password : '' }));
+      const payload = {
+        title: form.title,
+        content: form.content,
+        linkMode: form.linkMode,
+        expiry: form.expiry,
+        deleteAfterRead: form.deleteAfterRead
+      };
+      if (form.custom && form.customSlug.trim()) payload.customSlug = form.customSlug.trim();
+      if (form.protect) payload.password = form.password;
+      setCreated(await createNote(payload));
     } catch (error) {
       setErr(error.message || 'Unable to create the link.');
     } finally {
